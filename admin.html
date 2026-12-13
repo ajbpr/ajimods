@@ -3,934 +3,251 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AjiMods — Admin Control Panel</title>
+  <title>AjiMods - Admin Panel Generator</title>
   <style>
     :root {
-      --bg-dark: #07080f;
-      --bg-card: rgba(16, 20, 38, 0.85);
-      --neon-cyan: #00f3ff;
-      --neon-pink: #ff007f;
-      --neon-red: #ff3b5c;
-      --neon-amber: #ffbe0b;
-      --text-main: #e6f1ff;
-      --text-muted: #8a9bb8;
-      --border-glow: rgba(0, 243, 255, 0.28);
+      --bg: #090b10;
+      --panel: #121621;
+      --border: #1e293b;
+      --cyan: #00f0ff;
+      --purple: #b829ea;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f1f5f9;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin: 0 auto; }
+
+    h1 {
+      font-size: 1.4rem;
+      color: var(--cyan);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
     }
 
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      min-height: 100vh;
-      background-image:
-        linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
-      background-size: 36px 36px;
-      padding-bottom: 60px;
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 8, 15, 0.9);
-      border-bottom: 1px solid var(--border-glow);
-      padding: 16px 5%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
+    .card h2 { font-size: 1rem; color: #cbd5e1; margin-bottom: 12px; }
 
-    .brand {
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .btn-back {
-      padding: 9px 18px;
-      border-radius: 8px;
-      border: 1px solid var(--neon-cyan);
-      color: var(--neon-cyan);
-      background: rgba(0, 243, 255, 0.08);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      transition: 0.2s;
-    }
-
-    .btn-back:hover {
-      background: var(--neon-cyan);
-      color: #05070e;
-      box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
-    }
-
-    .tabs-bar {
-      max-width: 1100px;
-      margin: 24px auto 0;
-      padding: 0 5%;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      padding: 11px 20px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-glow);
-      color: var(--text-muted);
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tab-btn.active, .tab-btn:hover {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-      background: rgba(0, 243, 255, 0.12);
-      box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
-    }
-
-    .tab-section {
-      display: none;
-      max-width: 1100px;
-      margin: 24px auto 0;
-      padding: 0 5%;
-    }
-
-    .tab-section.active {
-      display: block;
-    }
-
-    .grid-2col {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr;
-      gap: 28px;
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .grid-2col { grid-template-columns: 1fr; }
-    }
-
-    .panel-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-glow);
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 0 25px rgba(0, 243, 255, 0.08);
-    }
-
-    .panel-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--neon-cyan);
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-glow);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .form-group {
-      margin-bottom: 15px;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 520px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 11px 14px;
-      background: rgba(8, 11, 22, 0.9);
-      border: 1px solid rgba(0, 243, 255, 0.25);
-      border-radius: 8px;
-      color: var(--text-main);
-      font-size: 0.92rem;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--neon-cyan);
-      box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 85px;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 13px;
-      margin-top: 6px;
-      background: var(--neon-cyan);
-      color: #05070e;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: 0.25s;
-      box-shadow: 0 0 16px rgba(0, 243, 255, 0.4);
-    }
-
-    .btn-submit:hover {
-      background: #5cf8ff;
-      box-shadow: 0 0 24px rgba(0, 243, 255, 0.75);
-    }
-
-    .btn-cancel-edit {
+    label { display: block; font-size: 0.8rem; color: #94a3b8; margin-bottom: 4px; margin-top: 10px; }
+    input, textarea, select {
       width: 100%;
       padding: 10px;
-      margin-top: 8px;
-      background: rgba(138, 155, 184, 0.14);
-      border: 1px solid var(--text-muted);
-      color: var(--text-main);
       border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-      display: none;
-    }
-
-    .list-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-danger-all {
-      padding: 7px 12px;
-      background: rgba(255, 59, 92, 0.15);
-      border: 1px solid var(--neon-red);
-      color: var(--neon-red);
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-danger-all:hover {
-      background: var(--neon-red);
+      border: 1px solid #334155;
+      background: #090b10;
       color: #fff;
+      font-size: 0.85rem;
     }
+    input:focus, textarea:focus { outline: none; border-color: var(--cyan); }
 
-    .btn-reset {
-      padding: 7px 12px;
-      background: rgba(138, 155, 184, 0.12);
-      border: 1px solid var(--text-muted);
-      color: var(--text-muted);
-      border-radius: 6px;
-      font-size: 0.75rem;
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
       font-weight: 700;
-      text-transform: uppercase;
       cursor: pointer;
-      transition: 0.2s;
+      font-size: 0.85rem;
+      margin-top: 12px;
+      width: 100%;
     }
+    .btn-cyan { background: var(--cyan); color: #000; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-success { background: var(--success); color: #000; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; width: auto; margin-top: 0; }
 
-    .btn-reset:hover {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-    }
-
-    .apk-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .apk-item {
-      background: rgba(10, 14, 28, 0.85);
-      border: 1px solid rgba(0, 243, 255, 0.2);
-      border-radius: 10px;
-      padding: 15px;
+    .app-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      transition: 0.2s;
-    }
-
-    @media (max-width: 560px) {
-      .apk-item {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    .apk-item:hover {
-      border-color: var(--neon-cyan);
-    }
-
-    .item-info h4 {
-      font-size: 1rem;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    .item-sub {
-      font-size: 0.75rem;
-      color: var(--neon-cyan);
-      font-weight: 700;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-
-    .item-desc {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      line-height: 1.45;
+      padding: 10px;
+      background: #090b10;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
       margin-bottom: 8px;
     }
+    .app-item-info strong { display: block; font-size: 0.9rem; color: var(--cyan); }
+    .app-item-info span { font-size: 0.75rem; color: #94a3b8; }
 
-    .item-link {
+    textarea#jsonOutput {
+      font-family: monospace;
+      height: 180px;
       font-size: 0.75rem;
-      color: var(--neon-pink);
-      word-break: break-all;
-      text-decoration: none;
-    }
-
-    .item-actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .btn-edit-one {
-      padding: 8px 12px;
-      background: rgba(255, 190, 11, 0.14);
-      border: 1px solid var(--neon-amber);
-      color: var(--neon-amber);
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-edit-one:hover {
-      background: var(--neon-amber);
-      color: #07080f;
-    }
-
-    .btn-delete-one {
-      padding: 8px 13px;
-      background: rgba(255, 0, 127, 0.14);
-      border: 1px solid var(--neon-pink);
-      color: var(--neon-pink);
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-delete-one:hover {
-      background: var(--neon-pink);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(255, 0, 127, 0.5);
-    }
-
-    .cat-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .cat-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(10, 14, 28, 0.9);
-      border: 1px solid var(--neon-cyan);
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-    }
-
-    .cat-chip button {
-      background: rgba(255, 0, 127, 0.2);
-      border: 1px solid var(--neon-pink);
-      color: var(--neon-pink);
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: 0.2s;
-    }
-
-    .cat-chip button:hover {
-      background: var(--neon-pink);
-      color: #fff;
-    }
-
-    .empty-msg {
-      text-align: center;
-      padding: 35px 15px;
-      color: var(--text-muted);
-      border: 1px dashed rgba(0, 243, 255, 0.25);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      width: 100%;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #0d1326;
-      border: 1px solid var(--neon-cyan);
-      color: var(--neon-cyan);
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: 0 0 20px rgba(0, 243, 255, 0.35);
-      opacity: 0;
-      transform: translateY(15px);
-      pointer-events: none;
-      transition: 0.25s;
-      z-index: 999;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+      color: #38bdf8;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="brand">AJIMODS // ADMIN PANEL</div>
-    <a href="index.html" class="btn-back">&larr; Lihat Portal</a>
-  </header>
+  <h1>⚙️ AjiMods Portal Admin</h1>
 
-  <div class="tabs-bar">
-    <button type="button" class="tab-btn active" onclick="switchTab('tab-apk', this)">1. Kelola APK</button>
-    <button type="button" class="tab-btn" onclick="switchTab('tab-cat', this)">2. Kategori</button>
-    <button type="button" class="tab-btn" onclick="switchTab('tab-social', this)">3. Sosial Media</button>
+  <!-- Sinkronisasi dari GitHub -->
+  <div class="card">
+    <h2>1. Ambil Data Saat Ini dari GitHub</h2>
+    <label>URL Raw GitHub (apps.json)</label>
+    <input type="text" id="rawUrl" value="https://raw.githubusercontent.com/darmawan170/madataura-electro/main/apps.json" />
+    <button class="btn btn-purple" onclick="fetchFromGitHub()">Taruh Data dari GitHub ke Editor</button>
   </div>
 
-  <!-- TAB 1: KELOLA APK -->
-  <section id="tab-apk" class="tab-section active">
-    <div class="grid-2col">
-      <div class="panel-box">
-        <div class="panel-title" id="apkFormTitle">Tambah APK Baru</div>
-        <form id="addApkForm">
-          <input type="hidden" id="editId" value="" />
-          <div class="form-group">
-            <label for="title">Judul Aplikasi (Title)</label>
-            <input type="text" id="title" placeholder="Contoh: Spotify Premium" required />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="category">Kategori</label>
-              <select id="category"></select>
-            </div>
-            <div class="form-group">
-              <label for="size">Ukuran File</label>
-              <input type="text" id="size" placeholder="Contoh: 45 MB" value="35 MB" required />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="badge">Label Versi</label>
-              <input type="text" id="badge" placeholder="Contoh: Pro Mod" value="Pro Mod" required />
-            </div>
-            <div class="form-group">
-              <label for="tag">Fitur Utama (Tag)</label>
-              <input type="text" id="tag" placeholder="Contoh: VIP UNLOCKED" value="VIP UNLOCKED" required />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="desc">Deskripsi Singkat</label>
-            <textarea id="desc" placeholder="Tulis deskripsi fitur mod aplikasi..." required></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="link">Link Download (URL)</label>
-            <input type="url" id="link" placeholder="https://www.mediafire.com/file/..." required />
-          </div>
-
-          <button type="submit" class="btn-submit" id="submitApkBtn">+ Tambahkan ke Portal</button>
-          <button type="button" class="btn-cancel-edit" id="cancelEditBtn" onclick="cancelEditApk()">Batal Edit</button>
-        </form>
+  <!-- Tambah APK Baru -->
+  <div class="card">
+    <h2>2. Tambah / Update Aplikasi APK</h2>
+    <div class="row">
+      <div>
+        <label>Nama Aplikasi</label>
+        <input type="text" id="appName" placeholder="Contoh: SimuRelay Mod" />
       </div>
-
-      <div class="panel-box">
-        <div class="panel-title">
-          <span>Daftar APK (<span id="totalCount">0</span>)</span>
-          <div class="list-actions">
-            <button type="button" class="btn-reset" onclick="resetDefaultApps()">Reset Default</button>
-            <button type="button" class="btn-danger-all" onclick="deleteAllApps()">Hapus Semua</button>
-          </div>
-        </div>
-        <div class="apk-list" id="adminApkList"></div>
+      <div>
+        <label>Versi</label>
+        <input type="text" id="appVersion" placeholder="Contoh: v2.4.1" />
       </div>
     </div>
-  </section>
 
-  <!-- TAB 2: KELOLA KATEGORI -->
-  <section id="tab-cat" class="tab-section">
-    <div class="grid-2col">
-      <div class="panel-box">
-        <div class="panel-title">Tambah Kategori Baru</div>
-        <form id="addCatForm">
-          <div class="form-group">
-            <label for="newCatName">Nama Kategori</label>
-            <input type="text" id="newCatName" placeholder="Contoh: Games, Tools, Emulator" required />
-          </div>
-          <button type="submit" class="btn-submit">+ Tambah Kategori</button>
-        </form>
+    <div class="row">
+      <div>
+        <label>Kategori</label>
+        <input type="text" id="appCategory" placeholder="Tools / Game / Media" />
       </div>
-
-      <div class="panel-box">
-        <div class="panel-title">
-          <span>Kategori Aktif</span>
-          <div class="list-actions">
-            <button type="button" class="btn-reset" onclick="resetDefaultCategories()">Reset Default</button>
-            <button type="button" class="btn-danger-all" onclick="deleteAllCategories()">Hapus Semua</button>
-          </div>
-        </div>
-        <div class="cat-grid" id="adminCatList"></div>
+      <div>
+        <label>Ukuran File</label>
+        <input type="text" id="appSize" placeholder="Contoh: 18.5 MB" />
       </div>
     </div>
-  </section>
 
-  <!-- TAB 3: CUSTOM LINK SOSIAL MEDIA -->
-  <section id="tab-social" class="tab-section">
-    <div class="panel-box" style="max-width: 650px; margin: 0 auto;">
-      <div class="panel-title">
-        <span>Custom Link Sosial Media</span>
-        <button type="button" class="btn-reset" onclick="resetDefaultSocials()">Reset Default</button>
-      </div>
-      <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 18px;">
-        Ubah URL di bawah sesuai akunmu. Kosongkan kolom jika ingin menyembunyikan tombol sosial media tersebut dari menu portal.
-      </p>
-      <form id="socialForm">
-        <div class="form-group">
-          <label for="soc_instagram">Instagram URL</label>
-          <input type="url" id="soc_instagram" placeholder="https://instagram.com/..." />
-        </div>
-        <div class="form-group">
-          <label for="soc_youtube">YouTube URL (Drawer, Header &amp; Hero Button)</label>
-          <input type="url" id="soc_youtube" placeholder="https://youtube.com/@..." />
-        </div>
-        <div class="form-group">
-          <label for="soc_facebook">Facebook URL</label>
-          <input type="url" id="soc_facebook" placeholder="https://facebook.com/..." />
-        </div>
-        <div class="form-group">
-          <label for="soc_tiktok">TikTok URL</label>
-          <input type="url" id="soc_tiktok" placeholder="https://tiktok.com/@..." />
-        </div>
-        <div class="form-group">
-          <label for="soc_telegram">Telegram URL</label>
-          <input type="url" id="soc_telegram" placeholder="https://t.me/..." />
-        </div>
-        <div class="form-group">
-          <label for="soc_twitter">Twitter / X URL</label>
-          <input type="url" id="soc_twitter" placeholder="https://x.com/..." />
-        </div>
-        <button type="submit" class="btn-submit">Simpan Link Sosial Media</button>
-      </form>
-    </div>
-  </section>
+    <label>URL Icon Gambar (PNG/JPG)</label>
+    <input type="text" id="appIcon" placeholder="https://..." />
 
-  <div class="toast" id="toast">Perubahan tersimpan!</div>
+    <label>Link Download (MediaFire / Google Drive / GitHub Release)</label>
+    <input type="text" id="appDownload" placeholder="https://www.mediafire.com/..." />
+
+    <label>Catatan Rilis / Fitur Mod (Changelog)</label>
+    <textarea id="appChangelog" rows="2" placeholder="Fitur baru, bypass, dark UI..."></textarea>
+
+    <button class="btn btn-cyan" onclick="addApp()">+ Tambahkan ke Daftar</button>
+  </div>
+
+  <!-- Daftar APK Aktif -->
+  <div class="card">
+    <h2>3. Daftar Aplikasi (<span id="appCount">0</span>)</h2>
+    <div id="adminAppList"></div>
+  </div>
+
+  <!-- Output JSON -->
+  <div class="card">
+    <h2>4. Salin JSON & Tempel ke GitHub</h2>
+    <textarea id="jsonOutput" readonly></textarea>
+    <button class="btn btn-success" onclick="copyJSON()">📋 Salin Semua Kode JSON</button>
+  </div>
 
   <script>
-    const APK_KEY = 'ajimods_apk_list_v1';
-    const CAT_KEY = 'ajimods_categories_v1';
-    const SOCIAL_KEY = 'ajimods_socials_v1';
-
-    const DEFAULT_CATEGORIES = ['Editing', 'Simulation', 'Audio', 'Design'];
-
-    const DEFAULT_SOCIALS = {
-      instagram: 'https://instagram.com/wanofficial_1',
-      youtube: 'https://youtube.com/@ajieditz_1',
-      facebook: 'https://facebook.com/wanofficial.masaji',
-      tiktok: 'https://tiktok.com/@wanofficial_1',
-      telegram: 'https://t.me/ajimods_channel',
-      twitter: 'https://x.com/wanofficial_1'
+    let portalData = {
+      brand: "AjiMods",
+      tagline: "Official APK Mod & Custom Tools Repository",
+      socials: {
+        youtube: "https://youtube.com/@ajieditz_1",
+        instagram: "https://instagram.com/wanofficial_1",
+        tiktok: "https://tiktok.com/@wanofficial_1",
+        github: "https://github.com/darmawan170"
+      },
+      apps: []
     };
 
-    const DEFAULT_APKS = [
-      {
-        id: '1',
-        title: 'Simurelay',
-        badge: 'Pro Mod',
-        size: '24 MB',
-        category: 'simulation',
-        tag: 'FULL COMPONENTS UNLOCKED',
-        desc: 'Electromechanical relay and PLC circuit simulator with all electrical components unlocked, no ads, and offline testing support.',
-        link: 'https://www.mediafire.com/file/simurelay_ajimods_pro/SimuRelay_Mod_AjiMods.apk/file'
-      },
-      {
-        id: '2',
-        title: 'PixelLab',
-        badge: 'AjiMods',
-        size: '38 MB',
-        category: 'editing',
-        tag: 'CUSTOM FONTS + PLP UNLOCKED',
-        desc: 'Packed with thousands of custom aesthetic fonts, ready-to-use PLP project presets, and an ad-free responsive interface.',
-        link: 'https://www.mediafire.com/file/pixellab_ajimods_plp/PixelLab_AjiMods_Fonts.apk/file'
-      },
-      {
-        id: '3',
-        title: 'Alight Motion',
-        badge: 'Pro Mod',
-        size: '92 MB',
-        category: 'editing',
-        tag: 'NO WATERMARK + XML SUPPORT',
-        desc: 'Export motion graphics up to 4K 60FPS with no watermark, full access to all pro effects, and smooth XML preset importing.',
-        link: 'https://www.mediafire.com/file/alightmotion_ajimods_pro/AlightMotion_Pro_AjiMods.apk/file'
-      },
-      {
-        id: '4',
-        title: 'Avee Player',
-        badge: 'Premium',
-        size: '31 MB',
-        category: 'audio',
-        tag: 'PREMIUM VISUALIZER + HD EXPORT',
-        desc: 'Custom audio spectrum visualizer player with unlocked premium templates, watermark removal, and 60FPS HD video rendering.',
-        link: 'https://www.mediafire.com/file/aveeplayer_ajimods_vip/AveePlayer_Premium_AjiMods.apk/file'
-      },
-      {
-        id: '5',
-        title: 'Planner 5D',
-        badge: 'Unlocked',
-        size: '145 MB',
-        category: 'design',
-        tag: 'ALL FURNITURE & 3D ITEMS UNLOCKED',
-        desc: '2D and 3D interior & architectural floor plan designer with the entire furniture catalog, textures, and HD snapshots unlocked.',
-        link: 'https://www.mediafire.com/file/planner5d_ajimods_full/Planner5D_Unlocked_AjiMods.apk/file'
-      }
-    ];
-
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      if (btn) btn.classList.add('active');
+    // Muat dari localStorage jika sebelumnya pernah mengedit di HP
+    const saved = localStorage.getItem("ajimods_admin_draft");
+    if (saved) {
+      try { portalData = JSON.parse(saved); } catch(e) {}
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function loadStorage(key, fallback) {
-      const raw = localStorage.getItem(key);
-      if (raw === null) {
-        localStorage.setItem(key, JSON.stringify(fallback));
-        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
-      }
+    async function fetchFromGitHub() {
+      const url = document.getElementById("rawUrl").value.trim();
+      if (!url) return alert("Masukkan URL Raw GitHub!");
       try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(fallback) && !Array.isArray(parsed)) return [...fallback];
-        if (!Array.isArray(fallback) && typeof fallback === 'object' && (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))) {
-          return { ...fallback };
-        }
-        return parsed;
-      } catch {
-        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
+        const res = await fetch(`${url}?t=${Date.now()}`);
+        if (!res.ok) throw new Error("Gagal mengambil file dari GitHub");
+        portalData = await res.json();
+        saveAndRender();
+        alert("Berhasil memuat data dari GitHub!");
+      } catch (err) {
+        alert("Error: " + err.message);
       }
     }
 
-    function saveApps(apps) {
-      localStorage.setItem(APK_KEY, JSON.stringify(apps));
-      renderAdminList();
-    }
+    function addApp() {
+      const name = document.getElementById("appName").value.trim();
+      const version = document.getElementById("appVersion").value.trim();
+      const category = document.getElementById("appCategory").value.trim() || "Tools";
+      const size = document.getElementById("appSize").value.trim() || "-";
+      const icon = document.getElementById("appIcon").value.trim();
+      const downloadUrl = document.getElementById("appDownload").value.trim();
+      const changelog = document.getElementById("appChangelog").value.trim();
 
-    function cancelEditApk() {
-      document.getElementById('editId').value = '';
-      document.getElementById('addApkForm').reset();
-      document.getElementById('size').value = '35 MB';
-      document.getElementById('badge').value = 'Pro Mod';
-      document.getElementById('tag').value = 'VIP UNLOCKED';
-      document.getElementById('apkFormTitle').textContent = 'Tambah APK Baru';
-      document.getElementById('submitApkBtn').textContent = '+ Tambahkan ke Portal';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    }
-
-    function startEditApk(id) {
-      const apps = loadStorage(APK_KEY, DEFAULT_APKS);
-      const target = apps.find(a => a.id === id);
-      if (!target) return;
-
-      renderCategoryControls(target.category);
-      document.getElementById('editId').value = target.id;
-      document.getElementById('title').value = target.title || '';
-      document.getElementById('size').value = target.size || '';
-      document.getElementById('badge').value = target.badge || '';
-      document.getElementById('tag').value = target.tag || '';
-      document.getElementById('desc').value = target.desc || '';
-      document.getElementById('link').value = target.link || '';
-
-      document.getElementById('apkFormTitle').textContent = 'Edit APK: ' + (target.title || '');
-      document.getElementById('submitApkBtn').textContent = 'Simpan Perubahan APK';
-      document.getElementById('cancelEditBtn').style.display = 'block';
-      document.getElementById('addApkForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function renderAdminList() {
-      const apps = loadStorage(APK_KEY, DEFAULT_APKS);
-      const listEl = document.getElementById('adminApkList');
-      document.getElementById('totalCount').textContent = apps.length;
-
-      if (apps.length === 0) {
-        listEl.innerHTML = `<div class="empty-msg">Daftar APK kosong. Tambahkan aplikasi baru di form sebelah kiri.</div>`;
-        return;
+      if (!name || !downloadUrl) {
+        return alert("Nama Aplikasi dan Link Download wajib diisi!");
       }
 
-      listEl.innerHTML = apps.map(app => `
-        <div class="apk-item">
-          <div class="item-info">
-            <h4>${escapeHTML(app.title)}</h4>
-            <div class="item-sub">${escapeHTML(app.category)} &bull; ${escapeHTML(app.badge)} &bull; ${escapeHTML(app.size)} &bull; ${escapeHTML(app.tag)}</div>
-            <p class="item-desc">${escapeHTML(app.desc)}</p>
-            <a href="${escapeHTML(app.link)}" target="_blank" rel="noopener noreferrer" class="item-link">${escapeHTML(app.link)}</a>
-          </div>
-          <div class="item-actions">
-            <button type="button" class="btn-edit-one" onclick="startEditApk('${escapeHTML(app.id)}')">Edit</button>
-            <button type="button" class="btn-delete-one" onclick="deleteOneApp('${escapeHTML(app.id)}')">Hapus</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('addApkForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const apps = loadStorage(APK_KEY, DEFAULT_APKS);
-      const editId = document.getElementById('editId').value.trim();
-
-      const payload = {
-        id: editId || Date.now().toString(),
-        title: document.getElementById('title').value.trim(),
-        category: document.getElementById('category').value,
-        size: document.getElementById('size').value.trim(),
-        badge: document.getElementById('badge').value.trim(),
-        tag: document.getElementById('tag').value.trim(),
-        desc: document.getElementById('desc').value.trim(),
-        link: document.getElementById('link').value.trim()
+      const newApp = {
+        id: name.toLowerCase().replace(/[^a-z0-9]/g, "-") + "-" + Date.now().toString().slice(-4),
+        name,
+        version: version || "v1.0",
+        category,
+        size,
+        icon,
+        changelog,
+        downloadUrl
       };
 
-      if (editId) {
-        const idx = apps.findIndex(a => a.id === editId);
-        if (idx !== -1) apps[idx] = payload;
-        else apps.unshift(payload);
-        saveApps(apps);
-        cancelEditApk();
-        showToast('Perubahan APK disimpan!');
-      } else {
-        apps.unshift(payload);
-        saveApps(apps);
-        cancelEditApk();
-        showToast('APK berhasil ditambahkan!');
-      }
-    });
+      portalData.apps.unshift(newApp); // Taruh di paling atas
+      saveAndRender();
 
-    function deleteOneApp(id) {
-      const apps = loadStorage(APK_KEY, DEFAULT_APKS).filter(app => app.id !== id);
-      if (document.getElementById('editId').value === id) {
-        cancelEditApk();
-      }
-      saveApps(apps);
-      showToast('1 APK dihapus.');
+      // Reset form
+      ["appName", "appVersion", "appSize", "appIcon", "appDownload", "appChangelog"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
     }
 
-    function deleteAllApps() {
-      if (confirm('Yakin ingin menghapus SEMUA daftar APK?')) {
-        cancelEditApk();
-        saveApps([]);
-        showToast('Semua APK telah dihapus!');
+    function deleteApp(index) {
+      if (confirm(`Hapus ${portalData.apps[index].name}?`)) {
+        portalData.apps.splice(index, 1);
+        saveAndRender();
       }
     }
 
-    function resetDefaultApps() {
-      if (confirm('Kembalikan daftar APK ke 5 aplikasi bawaan?')) {
-        cancelEditApk();
-        saveApps(DEFAULT_APKS);
-        showToast('Data APK dikembalikan ke default.');
-      }
-    }
-
-    function saveCategories(cats) {
-      localStorage.setItem(CAT_KEY, JSON.stringify(cats));
-      renderCategoryControls();
-    }
-
-    function renderCategoryControls(selectedCat = '') {
-      const cats = loadStorage(CAT_KEY, DEFAULT_CATEGORIES);
-      const selectEl = document.getElementById('category');
-      const listEl = document.getElementById('adminCatList');
-      const prevValue = selectedCat || selectEl.value;
-
-      if (cats.length > 0) {
-        selectEl.innerHTML = cats.map(c =>
-          `<option value="${escapeHTML(c.toLowerCase())}">${escapeHTML(c)}</option>`
-        ).join('');
-        if (prevValue && [...selectEl.options].some(o => o.value === prevValue.toLowerCase())) {
-          selectEl.value = prevValue.toLowerCase();
-        }
-      } else {
-        selectEl.innerHTML = `<option value="general">General</option>`;
-      }
-
-      if (cats.length === 0) {
-        listEl.innerHTML = `<div class="empty-msg">Belum ada kategori. Tambahkan kategori baru di sebelah kiri.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = cats.map((cat, idx) => `
-        <div class="cat-chip">
-          <span>${escapeHTML(cat)}</span>
-          <button type="button" onclick="deleteOneCategory(${idx})" title="Hapus Kategori">&times;</button>
+    function saveAndRender() {
+      localStorage.setItem("ajimods_admin_draft", JSON.stringify(portalData));
+      document.getElementById("appCount").textContent = portalData.apps.length;
+      
+      const listEl = document.getElementById("adminAppList");
+      listEl.innerHTML = portalData.apps.map((app, i) => `
+        <div class="app-item">
+          <div class="app-item-info">
+            <strong>${app.name} (${app.version})</strong>
+            <span>${app.category} • ${app.size}</span>
+          </div>
+          <button class="btn btn-danger" onclick="deleteApp(${i})">Hapus</button>
         </div>
-      `).join('');
+      `).join("");
+
+      document.getElementById("jsonOutput").value = JSON.stringify(portalData, null, 2);
     }
 
-    document.getElementById('addCatForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const input = document.getElementById('newCatName');
-      const name = input.value.trim();
-      if (!name) return;
-
-      const cats = loadStorage(CAT_KEY, DEFAULT_CATEGORIES);
-      if (cats.some(c => c.toLowerCase() === name.toLowerCase())) {
-        showToast('Kategori tersebut sudah ada!');
-        return;
-      }
-
-      cats.push(name);
-      saveCategories(cats);
-      input.value = '';
-      showToast(`Kategori "${name}" ditambahkan!`);
-    });
-
-    function deleteOneCategory(index) {
-      const cats = loadStorage(CAT_KEY, DEFAULT_CATEGORIES);
-      const removed = cats.splice(index, 1);
-      saveCategories(cats);
-      showToast(`Kategori "${removed[0]}" dihapus.`);
+    function copyJSON() {
+      const output = document.getElementById("jsonOutput");
+      output.select();
+      document.execCommand("copy");
+      alert("JSON berhasil disalin! Sekarang buka GitHub -> edit apps.json -> tempel.");
     }
 
-    function deleteAllCategories() {
-      if (confirm('Hapus semua kategori?')) {
-        saveCategories([]);
-        showToast('Semua kategori dihapus.');
-      }
-    }
-
-    function resetDefaultCategories() {
-      saveCategories(DEFAULT_CATEGORIES);
-      showToast('Kategori dikembalikan ke default.');
-    }
-
-    function loadSocialForm() {
-      const socials = { ...DEFAULT_SOCIALS, ...loadStorage(SOCIAL_KEY, DEFAULT_SOCIALS) };
-      document.getElementById('soc_instagram').value = socials.instagram || '';
-      document.getElementById('soc_youtube').value = socials.youtube || '';
-      document.getElementById('soc_facebook').value = socials.facebook || '';
-      document.getElementById('soc_tiktok').value = socials.tiktok || '';
-      document.getElementById('soc_telegram').value = socials.telegram || '';
-      document.getElementById('soc_twitter').value = socials.twitter || '';
-    }
-
-    document.getElementById('socialForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      const socials = {
-        instagram: document.getElementById('soc_instagram').value.trim(),
-        youtube: document.getElementById('soc_youtube').value.trim(),
-        facebook: document.getElementById('soc_facebook').value.trim(),
-        tiktok: document.getElementById('soc_tiktok').value.trim(),
-        telegram: document.getElementById('soc_telegram').value.trim(),
-        twitter: document.getElementById('soc_twitter').value.trim()
-      };
-      localStorage.setItem(SOCIAL_KEY, JSON.stringify(socials));
-      showToast('Link sosial media berhasil disimpan!');
-    });
-
-    function resetDefaultSocials() {
-      localStorage.setItem(SOCIAL_KEY, JSON.stringify(DEFAULT_SOCIALS));
-      loadSocialForm();
-      showToast('Link sosial media dikembalikan ke default.');
-    }
-
-    renderCategoryControls();
-    renderAdminList();
-    loadSocialForm();
+    saveAndRender();
   </script>
-
 </body>
 </html>
