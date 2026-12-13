@@ -127,7 +127,6 @@
       text-shadow: 0 0 10px var(--neon-cyan);
     }
 
-    /* Left Slide-out Drawer */
     .drawer-overlay {
       position: fixed;
       inset: 0;
@@ -263,7 +262,6 @@
       text-align: center;
     }
 
-    /* Hero Banner */
     .hero {
       max-width: 1200px;
       margin: 40px auto 20px;
@@ -371,7 +369,6 @@
       box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
     }
 
-    /* Search & Filter Bar */
     .controls {
       max-width: 1200px;
       margin: 30px auto 20px;
@@ -431,7 +428,6 @@
       background: rgba(0, 243, 255, 0.1);
     }
 
-    /* APK Feature Cards Grid */
     .section-title {
       max-width: 1200px;
       margin: 35px auto 20px;
@@ -594,13 +590,12 @@
   <div class="ambient-glow glow-1"></div>
   <div class="ambient-glow glow-2"></div>
 
-  <!-- Drawer Overlay & Left Side Drawer -->
-  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
   <aside class="side-drawer" id="sideDrawer">
     <div>
       <div class="drawer-header">
         <span class="drawer-title">AJIMODS // MENU</span>
-        <button class="close-btn" onclick="toggleDrawer()" aria-label="Close Menu">&times;</button>
+        <button type="button" class="close-btn" onclick="toggleDrawer(false)" aria-label="Close Menu">&times;</button>
       </div>
       <div class="drawer-subtitle">Follow Social Media</div>
       <nav class="social-list" id="socialDrawerList"></nav>
@@ -610,10 +605,9 @@
     </div>
   </aside>
 
-  <!-- Navbar -->
   <header>
     <div class="header-left">
-      <button class="menu-btn" onclick="toggleDrawer()" aria-label="Open Menu">
+      <button type="button" class="menu-btn" onclick="toggleDrawer()" aria-label="Open Menu">
         <span></span>
         <span></span>
         <span></span>
@@ -623,11 +617,10 @@
     <nav class="nav-links">
       <a href="#featured">Mod APKs</a>
       <a href="admin.html">Admin Panel</a>
-      <a id="navYoutubeLink" href="https://youtube.com/@ajieditz_1" target="_blank">YouTube</a>
+      <a id="navYoutubeLink" href="https://youtube.com/@ajieditz_1" target="_blank" rel="noopener noreferrer">YouTube</a>
     </nav>
   </header>
 
-  <!-- Hero Banner -->
   <section class="hero">
     <div class="hero-card">
       <div class="hero-badge">&#9889; LATEST 2026 RELEASES</div>
@@ -637,24 +630,21 @@
       </p>
       <div class="hero-actions">
         <a href="#featured" class="btn-cyber btn-primary">Explore APKs</a>
-        <a id="heroYoutubeLink" href="https://youtube.com/@ajieditz_1" target="_blank" class="btn-cyber btn-outline">Subscribe Channel</a>
+        <a id="heroYoutubeLink" href="https://youtube.com/@ajieditz_1" target="_blank" rel="noopener noreferrer" class="btn-cyber btn-outline">Subscribe Channel</a>
       </div>
     </div>
   </section>
 
-  <!-- Search & Category Filter -->
   <section class="controls">
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search app name or mod features..." onkeyup="filterApps()" />
+      <input type="text" id="searchInput" placeholder="Search app name or mod features..." oninput="filterApps()" />
     </div>
     <div class="filter-tags" id="filterTagsContainer"></div>
   </section>
 
-  <!-- APK Feature Cards -->
   <h2 class="section-title" id="featured">Featured APK Releases</h2>
   <section class="apk-grid" id="apkGrid"></section>
 
-  <!-- Footer -->
   <footer>
     &copy; 2026 <span>AjiMods</span> &bull; Madataura Digital Network. All Rights Reserved.
   </footer>
@@ -755,15 +745,22 @@
       }
     ];
 
-    function toggleDrawer() {
-      document.getElementById('sideDrawer').classList.toggle('open');
-      document.getElementById('drawerOverlay').classList.toggle('open');
+    function toggleDrawer(forceState) {
+      const drawer = document.getElementById('sideDrawer');
+      const overlay = document.getElementById('drawerOverlay');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', shouldOpen);
+      overlay.classList.toggle('open', shouldOpen);
     }
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') toggleDrawer(false);
+    });
+
     function getInitials(title) {
-      const words = title.trim().split(/\s+/);
+      const words = String(title || 'APP').trim().split(/\s+/);
       if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-      return title.substring(0, 3).toUpperCase();
+      return words[0].substring(0, 3).toUpperCase();
     }
 
     function escapeHTML(str) {
@@ -776,16 +773,20 @@
       const raw = localStorage.getItem(key);
       if (raw === null) {
         localStorage.setItem(key, JSON.stringify(fallback));
-        return fallback;
+        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
       }
       try {
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback) && !Array.isArray(parsed)) return [...fallback];
+        if (!Array.isArray(fallback) && typeof fallback === 'object' && (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))) {
+          return { ...fallback };
+        }
+        return parsed;
       } catch {
-        return fallback;
+        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
       }
     }
 
-    /* Render Social Media Links */
     function renderSocials() {
       const socials = { ...DEFAULT_SOCIALS, ...loadStorage(SOCIAL_KEY, DEFAULT_SOCIALS) };
       const listEl = document.getElementById('socialDrawerList');
@@ -805,37 +806,41 @@
 
       listEl.innerHTML = html || '<p style="color:var(--text-muted);font-size:0.85rem;">Belum ada link sosial media.</p>';
 
-      // Update YouTube links on Navbar & Hero button
       const ytUrl = (socials.youtube || '').trim();
       const navYt = document.getElementById('navYoutubeLink');
       const heroYt = document.getElementById('heroYoutubeLink');
-      if (ytUrl) {
-        navYt.href = ytUrl;
-        navYt.style.display = '';
-        heroYt.href = ytUrl;
-        heroYt.style.display = 'inline-flex';
-      } else {
-        navYt.style.display = 'none';
-        heroYt.style.display = 'none';
+      if (navYt) {
+        if (ytUrl) {
+          navYt.href = ytUrl;
+          navYt.style.display = '';
+        } else {
+          navYt.style.display = 'none';
+        }
+      }
+      if (heroYt) {
+        if (ytUrl) {
+          heroYt.href = ytUrl;
+          heroYt.style.display = 'inline-flex';
+        } else {
+          heroYt.style.display = 'none';
+        }
       }
     }
 
-    /* Render Category Filter Buttons */
     let currentCategory = 'all';
 
     function renderCategories() {
       const categories = loadStorage(CAT_KEY, DEFAULT_CATEGORIES);
       const container = document.getElementById('filterTagsContainer');
 
-      // Reset to 'all' if currentCategory was deleted
       if (currentCategory !== 'all' && !categories.some(c => c.toLowerCase() === currentCategory)) {
         currentCategory = 'all';
       }
 
-      let html = `<button class="tag-btn ${currentCategory === 'all' ? 'active' : ''}" onclick="setCategory('all', this)">All</button>`;
+      let html = `<button type="button" class="tag-btn ${currentCategory === 'all' ? 'active' : ''}" onclick="setCategory('all', this)">All</button>`;
       categories.forEach(cat => {
         const val = cat.toLowerCase();
-        html += `<button class="tag-btn ${currentCategory === val ? 'active' : ''}" onclick="setCategory('${escapeHTML(val)}', this)">${escapeHTML(cat)}</button>`;
+        html += `<button type="button" class="tag-btn ${currentCategory === val ? 'active' : ''}" onclick="setCategory('${escapeHTML(val)}', this)">${escapeHTML(cat)}</button>`;
       });
 
       container.innerHTML = html;
@@ -844,11 +849,10 @@
     function setCategory(category, btn) {
       currentCategory = category;
       document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       filterApps();
     }
 
-    /* Render APK Cards */
     function renderApps() {
       const grid = document.getElementById('apkGrid');
       const apps = loadStorage(APK_KEY, DEFAULT_APKS);
@@ -903,7 +907,6 @@
       renderApps();
     }
 
-    // Real-time sync when admin.html updates storage
     window.addEventListener('storage', (e) => {
       if (e.key === APK_KEY) renderApps();
       if (e.key === CAT_KEY) { renderCategories(); filterApps(); }
