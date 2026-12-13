@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AjiMods — Cyberpunk APK Portal</title>
+  <style>
+    :root {
+      --bg-dark: #07080f;
+      --bg-card: rgba(16, 20, 38, 0.72);
+      --neon-cyan: #00f3ff;
+      --neon-pink: #ff007f;
+      --neon-purple: #9d4edd;
+      --text-main: #e6f1ff;
+      --text-muted: #8a9bb8;
+      --border-glow: rgba(0, 243, 255, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(130px);
+      z-index: -1;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .glow-1 { top: -100px; left: -100px; background: var(--neon-cyan); }
+    .glow-2 { bottom: -120px; right: -100px; background: var(--neon-pink); }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 8, 15, 0.85);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 16px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .menu-btn {
+      background: rgba(0, 243, 255, 0.08);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.4);
+    }
+
+    .menu-btn span {
+      display: block;
+      width: 22px;
+      height: 2.5px;
+      background: var(--neon-cyan);
+      border-radius: 2px;
+      box-shadow: 0 0 6px var(--neon-cyan);
+      transition: 0.25s;
+    }
+
+    .brand {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 18px rgba(0, 243, 255, 0.4);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    /* Left Slide-out Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 10, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 998;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 290px;
+      max-width: 82vw;
+      height: 100vh;
+      background: rgba(11, 14, 28, 0.96);
+      border-right: 1px solid var(--neon-cyan);
+      box-shadow: 8px 0 30px rgba(0, 243, 255, 0.2);
+      z-index: 999;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(-105%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-glow);
+      margin-bottom: 20px;
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--neon-cyan);
+      text-transform: uppercase;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--neon-pink);
+      color: var(--neon-pink);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 0, 127, 0.2);
+      box-shadow: 0 0 12px rgba(255, 0, 127, 0.5);
+    }
+
+    .drawer-subtitle {
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .social-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(22, 28, 52, 0.75);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.25s ease;
+    }
+
+    .social-item svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--neon-cyan);
+      flex-shrink: 0;
+      transition: 0.25s;
+    }
+
+    .social-item:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.12);
+      transform: translateX(4px);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.25);
+    }
+
+    .social-item:hover svg {
+      fill: var(--neon-pink);
+    }
+
+    .drawer-footer {
+      border-top: 1px solid var(--border-glow);
+      padding-top: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Hero Banner */
+    .hero {
+      max-width: 1200px;
+      margin: 40px auto 20px;
+      padding: 0 5%;
+    }
+
+    .hero-card {
+      position: relative;
+      background: linear-gradient(135deg, rgba(16, 20, 38, 0.9), rgba(28, 12, 42, 0.85));
+      border: 1px solid var(--neon-cyan);
+      border-radius: 16px;
+      padding: 48px 40px;
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.15), inset 0 0 20px rgba(255, 0, 127, 0.1);
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "SYSTEM // VER 2026.12";
+      position: absolute;
+      top: 14px;
+      right: 20px;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+      opacity: 0.8;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 0, 127, 0.15);
+      border: 1px solid var(--neon-pink);
+      color: var(--neon-pink);
+      padding: 5px 14px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 span {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 620px;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .btn-cyber {
+      padding: 13px 28px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--neon-cyan);
+      color: #05070e;
+      border: none;
+      box-shadow: 0 0 18px rgba(0, 243, 255, 0.5);
+    }
+
+    .btn-primary:hover {
+      background: #4df7ff;
+      box-shadow: 0 0 28px rgba(0, 243, 255, 0.85);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--neon-pink);
+      border: 1px solid var(--neon-pink);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 0, 127, 0.15);
+      box-shadow: 0 0 20px rgba(255, 0, 127, 0.4);
+    }
+
+    /* Search & Filter Bar */
+    .controls {
+      max-width: 1200px;
+      margin: 30px auto 20px;
+      padding: 0 5%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
+    }
+
+    .filter-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag-btn {
+      background: var(--bg-card);
+      border: 1px solid rgba(138, 155, 184, 0.25);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      text-transform: capitalize;
+    }
+
+    .tag-btn.active, .tag-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      background: rgba(0, 243, 255, 0.1);
+    }
+
+    /* APK Feature Cards Grid */
+    .section-title {
+      max-width: 1200px;
+      margin: 35px auto 20px;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 6px;
+      height: 24px;
+      background: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+    }
+
+    .apk-grid {
+      max-width: 1200px;
+      margin: 0 auto 60px;
+      padding: 0 5%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .apk-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .apk-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 8px 25px rgba(0, 243, 255, 0.2);
+    }
+
+    .apk-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .apk-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1b2447, #2b133d);
+      border: 1px solid var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--neon-cyan);
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .apk-info h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .apk-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+    }
+
+    .mod-tag {
+      display: inline-block;
+      background: rgba(0, 243, 255, 0.12);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .apk-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(90deg, rgba(0, 243, 255, 0.15), rgba(255, 0, 127, 0.15));
+      border: 1px solid var(--neon-cyan);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.25s;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .btn-download:hover {
+      background: var(--neon-cyan);
+      color: #07080f;
+      box-shadow: 0 0 16px rgba(0, 243, 255, 0.6);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-glow);
+      border-radius: 14px;
+      color: var(--text-muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-glow);
+      background: rgba(5, 6, 12, 0.9);
+      padding: 28px 5%;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer span {
+      color: var(--neon-cyan);
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .hero-card { padding: 32px 22px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Drawer Overlay & Left Side Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+  <aside class="side-drawer" id="sideDrawer">
+    <div>
+      <div class="drawer-header">
+        <span class="drawer-title">AJIMODS // MENU</span>
+        <button class="close-btn" onclick="toggleDrawer()" aria-label="Close Menu">&times;</button>
+      </div>
+      <div class="drawer-subtitle">Follow Social Media</div>
+      <nav class="social-list" id="socialDrawerList"></nav>
+    </div>
+    <div class="drawer-footer">
+      AjiMods &bull; Madataura Network
+    </div>
+  </aside>
+
+  <!-- Navbar -->
+  <header>
+    <div class="header-left">
+      <button class="menu-btn" onclick="toggleDrawer()" aria-label="Open Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="brand">AJIMODS // HUB</div>
+    </div>
+    <nav class="nav-links">
+      <a href="#featured">Mod APKs</a>
+      <a href="admin.html">Admin Panel</a>
+      <a id="navYoutubeLink" href="https://youtube.com/@ajieditz_1" target="_blank">YouTube</a>
+    </nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="hero-badge">&#9889; LATEST 2026 RELEASES</div>
+      <h1>Next-Gen <span>APK Mods</span> &amp; Creative Tools</h1>
+      <p>
+        Download unlocked premium applications, custom modded APKs, and engineering simulators crafted by AjiMods with zero intrusive ads.
+      </p>
+      <div class="hero-actions">
+        <a href="#featured" class="btn-cyber btn-primary">Explore APKs</a>
+        <a id="heroYoutubeLink" href="https://youtube.com/@ajieditz_1" target="_blank" class="btn-cyber btn-outline">Subscribe Channel</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search & Category Filter -->
+  <section class="controls">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search app name or mod features..." onkeyup="filterApps()" />
+    </div>
+    <div class="filter-tags" id="filterTagsContainer"></div>
+  </section>
+
+  <!-- APK Feature Cards -->
+  <h2 class="section-title" id="featured">Featured APK Releases</h2>
+  <section class="apk-grid" id="apkGrid"></section>
+
+  <!-- Footer -->
+  <footer>
+    &copy; 2026 <span>AjiMods</span> &bull; Madataura Digital Network. All Rights Reserved.
+  </footer>
+
+  <script>
+    const APK_KEY = 'ajimods_apk_list_v1';
+    const CAT_KEY = 'ajimods_categories_v1';
+    const SOCIAL_KEY = 'ajimods_socials_v1';
+
+    const DEFAULT_CATEGORIES = ['Editing', 'Simulation', 'Audio', 'Design'];
+
+    const DEFAULT_SOCIALS = {
+      instagram: 'https://instagram.com/wanofficial_1',
+      youtube: 'https://youtube.com/@ajieditz_1',
+      facebook: 'https://facebook.com/wanofficial.masaji',
+      tiktok: 'https://tiktok.com/@wanofficial_1',
+      telegram: 'https://t.me/ajimods_channel',
+      twitter: 'https://x.com/wanofficial_1'
+    };
+
+    const SOCIAL_ICONS = {
+      instagram: {
+        name: 'Instagram',
+        svg: '<path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z"/>'
+      },
+      youtube: {
+        name: 'YouTube',
+        svg: '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>'
+      },
+      facebook: {
+        name: 'Facebook',
+        svg: '<path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/>'
+      },
+      tiktok: {
+        name: 'TikTok',
+        svg: '<path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z"/>'
+      },
+      telegram: {
+        name: 'Telegram',
+        svg: '<path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>'
+      },
+      twitter: {
+        name: 'Twitter / X',
+        svg: '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'
+      }
+    };
+
+    const DEFAULT_APKS = [
+      {
+        id: '1',
+        title: 'Simurelay',
+        badge: 'Pro Mod',
+        size: '24 MB',
+        category: 'simulation',
+        tag: 'FULL COMPONENTS UNLOCKED',
+        desc: 'Electromechanical relay and PLC circuit simulator with all electrical components unlocked, no ads, and offline testing support.',
+        link: 'https://www.mediafire.com/file/simurelay_ajimods_pro/SimuRelay_Mod_AjiMods.apk/file'
+      },
+      {
+        id: '2',
+        title: 'PixelLab',
+        badge: 'AjiMods',
+        size: '38 MB',
+        category: 'editing',
+        tag: 'CUSTOM FONTS + PLP UNLOCKED',
+        desc: 'Packed with thousands of custom aesthetic fonts, ready-to-use PLP project presets, and an ad-free responsive interface.',
+        link: 'https://www.mediafire.com/file/pixellab_ajimods_plp/PixelLab_AjiMods_Fonts.apk/file'
+      },
+      {
+        id: '3',
+        title: 'Alight Motion',
+        badge: 'Pro Mod',
+        size: '92 MB',
+        category: 'editing',
+        tag: 'NO WATERMARK + XML SUPPORT',
+        desc: 'Export motion graphics up to 4K 60FPS with no watermark, full access to all pro effects, and smooth XML preset importing.',
+        link: 'https://www.mediafire.com/file/alightmotion_ajimods_pro/AlightMotion_Pro_AjiMods.apk/file'
+      },
+      {
+        id: '4',
+        title: 'Avee Player',
+        badge: 'Premium',
+        size: '31 MB',
+        category: 'audio',
+        tag: 'PREMIUM VISUALIZER + HD EXPORT',
+        desc: 'Custom audio spectrum visualizer player with unlocked premium templates, watermark removal, and 60FPS HD video rendering.',
+        link: 'https://www.mediafire.com/file/aveeplayer_ajimods_vip/AveePlayer_Premium_AjiMods.apk/file'
+      },
+      {
+        id: '5',
+        title: 'Planner 5D',
+        badge: 'Unlocked',
+        size: '145 MB',
+        category: 'design',
+        tag: 'ALL FURNITURE & 3D ITEMS UNLOCKED',
+        desc: '2D and 3D interior & architectural floor plan designer with the entire furniture catalog, textures, and HD snapshots unlocked.',
+        link: 'https://www.mediafire.com/file/planner5d_ajimods_full/Planner5D_Unlocked_AjiMods.apk/file'
+      }
+    ];
+
+    function toggleDrawer() {
+      document.getElementById('sideDrawer').classList.toggle('open');
+      document.getElementById('drawerOverlay').classList.toggle('open');
+    }
+
+    function getInitials(title) {
+      const words = title.trim().split(/\s+/);
+      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+      return title.substring(0, 3).toUpperCase();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function loadStorage(key, fallback) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) {
+        localStorage.setItem(key, JSON.stringify(fallback));
+        return fallback;
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+
+    /* Render Social Media Links */
+    function renderSocials() {
+      const socials = { ...DEFAULT_SOCIALS, ...loadStorage(SOCIAL_KEY, DEFAULT_SOCIALS) };
+      const listEl = document.getElementById('socialDrawerList');
+      let html = '';
+
+      Object.keys(SOCIAL_ICONS).forEach(key => {
+        const url = (socials[key] || '').trim();
+        if (url) {
+          html += `
+            <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="social-item">
+              <svg viewBox="0 0 24 24">${SOCIAL_ICONS[key].svg}</svg>
+              <span>${SOCIAL_ICONS[key].name}</span>
+            </a>
+          `;
+        }
+      });
+
+      listEl.innerHTML = html || '<p style="color:var(--text-muted);font-size:0.85rem;">Belum ada link sosial media.</p>';
+
+      // Update YouTube links on Navbar & Hero button
+      const ytUrl = (socials.youtube || '').trim();
+      const navYt = document.getElementById('navYoutubeLink');
+      const heroYt = document.getElementById('heroYoutubeLink');
+      if (ytUrl) {
+        navYt.href = ytUrl;
+        navYt.style.display = '';
+        heroYt.href = ytUrl;
+        heroYt.style.display = 'inline-flex';
+      } else {
+        navYt.style.display = 'none';
+        heroYt.style.display = 'none';
+      }
+    }
+
+    /* Render Category Filter Buttons */
+    let currentCategory = 'all';
+
+    function renderCategories() {
+      const categories = loadStorage(CAT_KEY, DEFAULT_CATEGORIES);
+      const container = document.getElementById('filterTagsContainer');
+
+      // Reset to 'all' if currentCategory was deleted
+      if (currentCategory !== 'all' && !categories.some(c => c.toLowerCase() === currentCategory)) {
+        currentCategory = 'all';
+      }
+
+      let html = `<button class="tag-btn ${currentCategory === 'all' ? 'active' : ''}" onclick="setCategory('all', this)">All</button>`;
+      categories.forEach(cat => {
+        const val = cat.toLowerCase();
+        html += `<button class="tag-btn ${currentCategory === val ? 'active' : ''}" onclick="setCategory('${escapeHTML(val)}', this)">${escapeHTML(cat)}</button>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setCategory(category, btn) {
+      currentCategory = category;
+      document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterApps();
+    }
+
+    /* Render APK Cards */
+    function renderApps() {
+      const grid = document.getElementById('apkGrid');
+      const apps = loadStorage(APK_KEY, DEFAULT_APKS);
+
+      if (apps.length === 0) {
+        grid.innerHTML = `<div class="empty-state">Belum ada APK yang ditampilkan. Tambahkan melalui halaman <strong>admin.html</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = apps.map(app => `
+        <article class="apk-card" data-category="${escapeHTML((app.category || 'tools').toLowerCase())}">
+          <div>
+            <div class="apk-header">
+              <div class="apk-icon">${escapeHTML(getInitials(app.title))}</div>
+              <div class="apk-info">
+                <h3>${escapeHTML(app.title)}</h3>
+                <div class="apk-meta">
+                  <span>${escapeHTML(app.badge || 'Mod')}</span> &bull; <span>${escapeHTML(app.size || 'APK')}</span>
+                </div>
+              </div>
+            </div>
+            <div class="mod-tag">${escapeHTML(app.tag || 'UNLOCKED')}</div>
+            <p class="apk-desc">${escapeHTML(app.desc)}</p>
+          </div>
+          <a href="${escapeHTML(app.link)}" target="_blank" rel="noopener noreferrer" class="btn-download">Download APK</a>
+        </article>
+      `).join('');
+
+      filterApps();
+    }
+
+    function filterApps() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.querySelectorAll('.apk-card');
+
+      cards.forEach(card => {
+        const title = card.querySelector('h3').innerText.toLowerCase();
+        const desc = card.querySelector('.apk-desc').innerText.toLowerCase();
+        const tag = card.querySelector('.mod-tag').innerText.toLowerCase();
+        const cat = card.getAttribute('data-category');
+
+        const matchesCategory = (currentCategory === 'all' || cat === currentCategory);
+        const matchesQuery = title.includes(query) || desc.includes(query) || tag.includes(query);
+
+        card.style.display = (matchesCategory && matchesQuery) ? 'flex' : 'none';
+      });
+    }
+
+    function initAll() {
+      renderSocials();
+      renderCategories();
+      renderApps();
+    }
+
+    // Real-time sync when admin.html updates storage
+    window.addEventListener('storage', (e) => {
+      if (e.key === APK_KEY) renderApps();
+      if (e.key === CAT_KEY) { renderCategories(); filterApps(); }
+      if (e.key === SOCIAL_KEY) renderSocials();
+    });
+
+    initAll();
+  </script>
+
+</body>
+</html>
