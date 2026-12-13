@@ -1,5 +1,5 @@
 {
-  "versionCode": 2,
+  "versionCode": 42,
   "versionName": "v2.26.12(2612043)",
   "changelog": "* Welcome to AjiMods Release\n\n* Added custom bottom sheet update UI with scrollable log\n\n* Direct APK download with progress bar and instant installer",
   "apk_url": "https://github.com/ajbpr/ajimods/releases/download/v2.26.12/Block.Adventure.16x_1.0.apk"
