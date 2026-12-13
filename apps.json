@@ -27,6 +27,16 @@
       "icon": "https://cdn-icons-png.flaticon.com/512/808/808439.png",
       "changelog": "New Cyberpunk Theme, Remote Event Pop-up Support, Bug Fixes.",
       "downloadUrl": "https://www.mediafire.com/"
+    },
+    {
+      "id": "appmos-3748",
+      "name": "Appmos",
+      "version": "G1",
+      "category": "Game",
+      "size": "123mb",
+      "icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF67A_5mzaSAroJlk97YXTkbhfpVAUHLI70Bmgs_4BhFnOJMo2KzOHcxQ&s=10",
+      "changelog": "Yes",
+      "downloadUrl": "https://sfile.co/bsQlutEw1iv"
     }
   ]
 }
