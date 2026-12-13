@@ -1,0 +1,32 @@
+{
+  "brand": "AjiMods",
+  "tagline": "Official APK Mod & Custom Tools Repository",
+  "socials": {
+    "youtube": "https://youtube.com/@ajieditz_1",
+    "instagram": "https://instagram.com/wanofficial_1",
+    "tiktok": "https://tiktok.com/@wanofficial_1",
+    "github": "https://github.com/darmawan170"
+  },
+  "apps": [
+    {
+      "id": "simurelay-mod",
+      "name": "SimuRelay Pro Mod",
+      "version": "v2.4.1",
+      "category": "Tools",
+      "size": "18.5 MB",
+      "icon": "https://cdn-icons-png.flaticon.com/512/2991/2991148.png",
+      "changelog": "Added Left & Right Custom Drawer, YouTube Ad-Skipper WebView, Dark UI.",
+      "downloadUrl": "https://www.mediafire.com/"
+    },
+    {
+      "id": "block-adventure",
+      "name": "Block Adventure 16x16",
+      "version": "v1.2.0",
+      "category": "Game",
+      "size": "12.0 MB",
+      "icon": "https://cdn-icons-png.flaticon.com/512/808/808439.png",
+      "changelog": "New Cyberpunk Theme, Remote Event Pop-up Support, Bug Fixes.",
+      "downloadUrl": "https://www.mediafire.com/"
+    }
+  ]
+}
