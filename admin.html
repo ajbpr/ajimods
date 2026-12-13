@@ -11,6 +11,7 @@
       --neon-cyan: #00f3ff;
       --neon-pink: #ff007f;
       --neon-red: #ff3b5c;
+      --neon-amber: #ffbe0b;
       --text-main: #e6f1ff;
       --text-muted: #8a9bb8;
       --border-glow: rgba(0, 243, 255, 0.28);
@@ -79,7 +80,6 @@
       box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
     }
 
-    /* Navigation Tabs */
     .tabs-bar {
       max-width: 1100px;
       margin: 24px auto 0;
@@ -166,6 +166,10 @@
       gap: 12px;
     }
 
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
     label {
       display: block;
       font-size: 0.78rem;
@@ -218,6 +222,21 @@
     .btn-submit:hover {
       background: #5cf8ff;
       box-shadow: 0 0 24px rgba(0, 243, 255, 0.75);
+    }
+
+    .btn-cancel-edit {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      background: rgba(138, 155, 184, 0.14);
+      border: 1px solid var(--text-muted);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: none;
     }
 
     .list-actions {
@@ -280,6 +299,13 @@
       transition: 0.2s;
     }
 
+    @media (max-width: 560px) {
+      .apk-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
     .apk-item:hover {
       border-color: var(--neon-cyan);
     }
@@ -312,6 +338,30 @@
       text-decoration: none;
     }
 
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-edit-one {
+      padding: 8px 12px;
+      background: rgba(255, 190, 11, 0.14);
+      border: 1px solid var(--neon-amber);
+      color: var(--neon-amber);
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-edit-one:hover {
+      background: var(--neon-amber);
+      color: #07080f;
+    }
+
     .btn-delete-one {
       padding: 8px 13px;
       background: rgba(255, 0, 127, 0.14);
@@ -322,7 +372,6 @@
       font-weight: 700;
       text-transform: uppercase;
       cursor: pointer;
-      flex-shrink: 0;
       transition: 0.2s;
     }
 
@@ -332,7 +381,6 @@
       box-shadow: 0 0 12px rgba(255, 0, 127, 0.5);
     }
 
-    /* Category Badges Grid */
     .cat-grid {
       display: flex;
       flex-wrap: wrap;
@@ -413,20 +461,19 @@
     <a href="index.html" class="btn-back">&larr; Lihat Portal</a>
   </header>
 
-  <!-- Navigation Tabs -->
   <div class="tabs-bar">
-    <button class="tab-btn active" onclick="switchTab('tab-apk', this)">1. Kelola APK</button>
-    <button class="tab-btn" onclick="switchTab('tab-cat', this)">2. Kategori</button>
-    <button class="tab-btn" onclick="switchTab('tab-social', this)">3. Sosial Media</button>
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-apk', this)">1. Kelola APK</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-cat', this)">2. Kategori</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-social', this)">3. Sosial Media</button>
   </div>
 
   <!-- TAB 1: KELOLA APK -->
   <section id="tab-apk" class="tab-section active">
     <div class="grid-2col">
-      <!-- Form Tambah APK -->
       <div class="panel-box">
-        <div class="panel-title">Tambah APK Baru</div>
+        <div class="panel-title" id="apkFormTitle">Tambah APK Baru</div>
         <form id="addApkForm">
+          <input type="hidden" id="editId" value="" />
           <div class="form-group">
             <label for="title">Judul Aplikasi (Title)</label>
             <input type="text" id="title" placeholder="Contoh: Spotify Premium" required />
@@ -464,11 +511,11 @@
             <input type="url" id="link" placeholder="https://www.mediafire.com/file/..." required />
           </div>
 
-          <button type="submit" class="btn-submit">+ Tambahkan ke Portal</button>
+          <button type="submit" class="btn-submit" id="submitApkBtn">+ Tambahkan ke Portal</button>
+          <button type="button" class="btn-cancel-edit" id="cancelEditBtn" onclick="cancelEditApk()">Batal Edit</button>
         </form>
       </div>
 
-      <!-- Daftar APK -->
       <div class="panel-box">
         <div class="panel-title">
           <span>Daftar APK (<span id="totalCount">0</span>)</span>
@@ -624,14 +671,16 @@
       document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
+    let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2200);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
 
     function escapeHTML(str) {
@@ -644,19 +693,54 @@
       const raw = localStorage.getItem(key);
       if (raw === null) {
         localStorage.setItem(key, JSON.stringify(fallback));
-        return fallback;
+        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
       }
       try {
-        return JSON.parse(raw);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback) && !Array.isArray(parsed)) return [...fallback];
+        if (!Array.isArray(fallback) && typeof fallback === 'object' && (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))) {
+          return { ...fallback };
+        }
+        return parsed;
       } catch {
-        return fallback;
+        return Array.isArray(fallback) ? [...fallback] : { ...fallback };
       }
     }
 
-    /* ================= 1. APK MANAGEMENT ================= */
     function saveApps(apps) {
       localStorage.setItem(APK_KEY, JSON.stringify(apps));
       renderAdminList();
+    }
+
+    function cancelEditApk() {
+      document.getElementById('editId').value = '';
+      document.getElementById('addApkForm').reset();
+      document.getElementById('size').value = '35 MB';
+      document.getElementById('badge').value = 'Pro Mod';
+      document.getElementById('tag').value = 'VIP UNLOCKED';
+      document.getElementById('apkFormTitle').textContent = 'Tambah APK Baru';
+      document.getElementById('submitApkBtn').textContent = '+ Tambahkan ke Portal';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+
+    function startEditApk(id) {
+      const apps = loadStorage(APK_KEY, DEFAULT_APKS);
+      const target = apps.find(a => a.id === id);
+      if (!target) return;
+
+      renderCategoryControls(target.category);
+      document.getElementById('editId').value = target.id;
+      document.getElementById('title').value = target.title || '';
+      document.getElementById('size').value = target.size || '';
+      document.getElementById('badge').value = target.badge || '';
+      document.getElementById('tag').value = target.tag || '';
+      document.getElementById('desc').value = target.desc || '';
+      document.getElementById('link').value = target.link || '';
+
+      document.getElementById('apkFormTitle').textContent = 'Edit APK: ' + (target.title || '');
+      document.getElementById('submitApkBtn').textContent = 'Simpan Perubahan APK';
+      document.getElementById('cancelEditBtn').style.display = 'block';
+      document.getElementById('addApkForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function renderAdminList() {
@@ -675,9 +759,12 @@
             <h4>${escapeHTML(app.title)}</h4>
             <div class="item-sub">${escapeHTML(app.category)} &bull; ${escapeHTML(app.badge)} &bull; ${escapeHTML(app.size)} &bull; ${escapeHTML(app.tag)}</div>
             <p class="item-desc">${escapeHTML(app.desc)}</p>
-            <a href="${escapeHTML(app.link)}" target="_blank" class="item-link">${escapeHTML(app.link)}</a>
+            <a href="${escapeHTML(app.link)}" target="_blank" rel="noopener noreferrer" class="item-link">${escapeHTML(app.link)}</a>
           </div>
-          <button type="button" class="btn-delete-one" onclick="deleteOneApp('${escapeHTML(app.id)}')">Hapus</button>
+          <div class="item-actions">
+            <button type="button" class="btn-edit-one" onclick="startEditApk('${escapeHTML(app.id)}')">Edit</button>
+            <button type="button" class="btn-delete-one" onclick="deleteOneApp('${escapeHTML(app.id)}')">Hapus</button>
+          </div>
         </div>
       `).join('');
     }
@@ -685,9 +772,10 @@
     document.getElementById('addApkForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const apps = loadStorage(APK_KEY, DEFAULT_APKS);
+      const editId = document.getElementById('editId').value.trim();
 
-      const newApp = {
-        id: Date.now().toString(),
+      const payload = {
+        id: editId || Date.now().toString(),
         title: document.getElementById('title').value.trim(),
         category: document.getElementById('category').value,
         size: document.getElementById('size').value.trim(),
@@ -697,23 +785,33 @@
         link: document.getElementById('link').value.trim()
       };
 
-      apps.unshift(newApp);
-      saveApps(apps);
-      this.reset();
-      document.getElementById('size').value = '35 MB';
-      document.getElementById('badge').value = 'Pro Mod';
-      document.getElementById('tag').value = 'VIP UNLOCKED';
-      showToast('APK berhasil ditambahkan!');
+      if (editId) {
+        const idx = apps.findIndex(a => a.id === editId);
+        if (idx !== -1) apps[idx] = payload;
+        else apps.unshift(payload);
+        saveApps(apps);
+        cancelEditApk();
+        showToast('Perubahan APK disimpan!');
+      } else {
+        apps.unshift(payload);
+        saveApps(apps);
+        cancelEditApk();
+        showToast('APK berhasil ditambahkan!');
+      }
     });
 
     function deleteOneApp(id) {
       const apps = loadStorage(APK_KEY, DEFAULT_APKS).filter(app => app.id !== id);
+      if (document.getElementById('editId').value === id) {
+        cancelEditApk();
+      }
       saveApps(apps);
       showToast('1 APK dihapus.');
     }
 
     function deleteAllApps() {
       if (confirm('Yakin ingin menghapus SEMUA daftar APK?')) {
+        cancelEditApk();
         saveApps([]);
         showToast('Semua APK telah dihapus!');
       }
@@ -721,32 +819,34 @@
 
     function resetDefaultApps() {
       if (confirm('Kembalikan daftar APK ke 5 aplikasi bawaan?')) {
+        cancelEditApk();
         saveApps(DEFAULT_APKS);
         showToast('Data APK dikembalikan ke default.');
       }
     }
 
-    /* ================= 2. CATEGORY MANAGEMENT ================= */
     function saveCategories(cats) {
       localStorage.setItem(CAT_KEY, JSON.stringify(cats));
       renderCategoryControls();
     }
 
-    function renderCategoryControls() {
+    function renderCategoryControls(selectedCat = '') {
       const cats = loadStorage(CAT_KEY, DEFAULT_CATEGORIES);
       const selectEl = document.getElementById('category');
       const listEl = document.getElementById('adminCatList');
+      const prevValue = selectedCat || selectEl.value;
 
-      // Populate select dropdown on APK Form
       if (cats.length > 0) {
         selectEl.innerHTML = cats.map(c =>
           `<option value="${escapeHTML(c.toLowerCase())}">${escapeHTML(c)}</option>`
         ).join('');
+        if (prevValue && [...selectEl.options].some(o => o.value === prevValue.toLowerCase())) {
+          selectEl.value = prevValue.toLowerCase();
+        }
       } else {
         selectEl.innerHTML = `<option value="general">General</option>`;
       }
 
-      // Render category chips
       if (cats.length === 0) {
         listEl.innerHTML = `<div class="empty-msg">Belum ada kategori. Tambahkan kategori baru di sebelah kiri.</div>`;
         return;
@@ -797,7 +897,6 @@
       showToast('Kategori dikembalikan ke default.');
     }
 
-    /* ================= 3. SOCIAL MEDIA MANAGEMENT ================= */
     function loadSocialForm() {
       const socials = { ...DEFAULT_SOCIALS, ...loadStorage(SOCIAL_KEY, DEFAULT_SOCIALS) };
       document.getElementById('soc_instagram').value = socials.instagram || '';
@@ -828,7 +927,6 @@
       showToast('Link sosial media dikembalikan ke default.');
     }
 
-    // Initialize Admin Panel
     renderCategoryControls();
     renderAdminList();
     loadSocialForm();
