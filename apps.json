@@ -9,44 +9,7 @@
   },
   "apps": [
     {
-      "id": "simurelay-mod",
-      "name": "SimuRelay Pro Mod",
-      "version": "v2.4.1",
-      "category": "Tools",
-      "size": "18.5 MB",
-      "icon": "https://cdn-icons-png.flaticon.com/512/2991/2991148.png",
-      "changelog": "Added Left & Right Custom Drawer, YouTube Ad-Skipper WebView, Dark UI.",
-      "downloadUrl": "https://sfile.co/bsQlutEw1iv"
-    },
-    {
-      "id": "block-adventure",
-      "name": "Block Adventure 16x16",
-      "version": "v1.2.0",
-      "category": "Game",
-      "size": "12.0 MB",
-      "icon": "https://cdn-icons-png.flaticon.com/512/808/808439.png",
-      "changelog": "New Cyberpunk Theme, Remote Event Pop-up Support, Bug Fixes.",
-      "downloadUrl": "https://www.mediafire.com/"
-    },
-    {
-      "id": "appmos-3748",
-      "name": "Appmos",
-      "version": "G1",
-      "category": "Game",
-      "size": "123mb",
-      "icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF67A_5mzaSAroJlk97YXTkbhfpVAUHLI70Bmgs_4BhFnOJMo2KzOHcxQ&s=10",
-      "changelog": "Yes",
-      "downloadUrl": "https://sfile.co/bsQlutEw1iv"
-    },
-{
-      "id": "ajimods1-1-7034",
-      "name": "AjiMods1 1",
-      "version": "V23",
-      "category": "Game",
-      "size": "1.0 MB",
-      "icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQF67A_5mzaSAroJlk97YXTkbhfpVAUHLI70Bmgs_4BhFnOJMo2KzOHcxQ&s=10",
-      "changelog": "Dark ui",
-      "downloadUrl": "https://sfile.co/bsQlutEw1iv"
+       
     }
   ]
 }
