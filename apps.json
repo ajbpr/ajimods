@@ -7,5 +7,16 @@
     "tiktok": "https://tiktok.com/@wanofficial_1",
     "github": "https://github.com/darmawan170"
   },
-  "apps": []
+  "apps": [
+    {
+      "id": "pixelab-max-1162",
+      "name": "PixeLab Max",
+      "version": "2.1.9 Ajimodss",
+      "category": "Editor foto",
+      "size": "56.6 MB",
+      "icon": "https://play-lh.googleusercontent.com/sau_UnfHaOkp1-1SLDxGvM5v-dxjVGMeU7_dWLNGlGnsoIz7vJOdMneEeUaQ1ebehoZNfqK1hH-yTYR7-VX9_bE=w240-h480-rw",
+      "changelog": "Premium tanpa iklan\nFont lebih dari 1k",
+      "downloadUrl": "https://sfile.co/oGiqBQhD4g4"
+    }
+  ]
 }
